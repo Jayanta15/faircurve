@@ -591,3 +591,99 @@ export const GetExecutiveReportResponse = zod.object({
 })
 
 
+/**
+ * @summary Get Python monotonic XGBoost model metadata and out-of-sample validation metrics
+ */
+export const GetScorerModelInfoResponse = zod.object({
+  "modelName": zod.string(),
+  "datasetSize": zod.int(),
+  "trainSize": zod.int(),
+  "testSize": zod.int(),
+  "repaymentRatePercent": zod.number(),
+  "defaultRatePercent": zod.number(),
+  "aucRoc": zod.number(),
+  "giniCoefficient": zod.number(),
+  "ksStatistic": zod.number(),
+  "brierScore": zod.number(),
+  "accuracyPercent": zod.number(),
+  "features": zod.array(zod.string()),
+  "monotoneConstraints": zod.record(zod.string(), zod.int()),
+  "explainabilityEngine": zod.string()
+})
+
+
+/**
+ * @summary Score a live thin-file applicant using Python monotonic XGBoost, exact TreeSHAP, and deterministic Sharia rules
+ */
+export const scoreApplicantBodyMonthlyRemittanceConsistencyMin = 0;
+export const scoreApplicantBodyMonthlyRemittanceConsistencyMax = 1;
+
+export const scoreApplicantBodyUtilityPaymentStreakMonthsMin = 0;
+export const scoreApplicantBodyUtilityPaymentStreakMonthsMax = 60;
+
+export const scoreApplicantBodySavingsToIncomeRatioMin = 0;
+export const scoreApplicantBodySavingsToIncomeRatioMax = 0.8;
+
+export const scoreApplicantBodyMobileTopupRegularityMin = 0;
+export const scoreApplicantBodyMobileTopupRegularityMax = 1;
+
+export const scoreApplicantBodyAnnualIncomeAedMin = 12000;
+export const scoreApplicantBodyAnnualIncomeAedMax = 1000000;
+
+export const scoreApplicantBodyRequestedMurabahaAmountMin = 1000;
+export const scoreApplicantBodyRequestedMurabahaAmountMax = 500000;
+
+export const scoreApplicantBodyAssetCollateralValueMin = 0;
+export const scoreApplicantBodyAssetCollateralValueMax = 500000;
+
+
+
+export const ScoreApplicantBody = zod.object({
+  "monthly_remittance_consistency": zod.number().min(scoreApplicantBodyMonthlyRemittanceConsistencyMin).max(scoreApplicantBodyMonthlyRemittanceConsistencyMax),
+  "utility_payment_streak_months": zod.int().min(scoreApplicantBodyUtilityPaymentStreakMonthsMin).max(scoreApplicantBodyUtilityPaymentStreakMonthsMax),
+  "savings_to_income_ratio": zod.number().min(scoreApplicantBodySavingsToIncomeRatioMin).max(scoreApplicantBodySavingsToIncomeRatioMax),
+  "mobile_topup_regularity": zod.number().min(scoreApplicantBodyMobileTopupRegularityMin).max(scoreApplicantBodyMobileTopupRegularityMax),
+  "annual_income_aed": zod.number().min(scoreApplicantBodyAnnualIncomeAedMin).max(scoreApplicantBodyAnnualIncomeAedMax),
+  "requested_murabaha_amount": zod.number().min(scoreApplicantBodyRequestedMurabahaAmountMin).max(scoreApplicantBodyRequestedMurabahaAmountMax),
+  "asset_collateral_value": zod.number().min(scoreApplicantBodyAssetCollateralValueMin).max(scoreApplicantBodyAssetCollateralValueMax),
+  "merchant_halal_verified": zod.boolean()
+})
+
+export const ScoreApplicantResponse = zod.object({
+  "decision": zod.enum(['APPROVED', 'MANUAL_REVIEW', 'REJECTED_CREDIT_RISK', 'REJECTED_SHARIA_RULE']),
+  "shariaPassed": zod.boolean(),
+  "repaymentProbabilityPercent": zod.number(),
+  "annualPdPercent": zod.number(),
+  "creditScore": zod.int(),
+  "financingToIncomePercent": zod.number(),
+  "baseLogOdds": zod.number(),
+  "shariaChecks": zod.array(zod.object({
+  "rule": zod.string(),
+  "passed": zod.boolean(),
+  "detail": zod.string()
+})),
+  "topFactors": zod.array(zod.object({
+  "feature": zod.string(),
+  "label": zod.string(),
+  "value": zod.number(),
+  "shapLogOdds": zod.number(),
+  "impactPoints": zod.number(),
+  "direction": zod.enum(['positive', 'negative']),
+  "explanation": zod.string()
+})),
+  "allFactors": zod.array(zod.object({
+  "feature": zod.string(),
+  "label": zod.string(),
+  "value": zod.number(),
+  "shapLogOdds": zod.number(),
+  "impactPoints": zod.number(),
+  "direction": zod.enum(['positive', 'negative']),
+  "explanation": zod.string()
+})),
+  "recoveryRatePercent": zod.number(),
+  "lgdPercent": zod.number(),
+  "estimatedTwoYearCvaAed": zod.number(),
+  "fairValueAed": zod.number()
+})
+
+

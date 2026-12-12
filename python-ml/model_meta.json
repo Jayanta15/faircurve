@@ -1,0 +1,32 @@
+{
+  "modelName": "FairCurve Monotonic XGBoost v1.0 (Python)",
+  "datasetSize": 2000,
+  "trainSize": 1600,
+  "testSize": 400,
+  "repaymentRatePercent": 74.3,
+  "defaultRatePercent": 25.7,
+  "aucRoc": 0.7419,
+  "giniCoefficient": 0.4838,
+  "ksStatistic": 0.3701,
+  "brierScore": 0.1634,
+  "accuracyPercent": 76.5,
+  "features": [
+    "monthly_remittance_consistency",
+    "utility_payment_streak_months",
+    "savings_to_income_ratio",
+    "mobile_topup_regularity",
+    "annual_income_aed",
+    "requested_murabaha_amount",
+    "asset_collateral_value"
+  ],
+  "monotoneConstraints": {
+    "monthly_remittance_consistency": 1,
+    "utility_payment_streak_months": 1,
+    "savings_to_income_ratio": 1,
+    "mobile_topup_regularity": 1,
+    "annual_income_aed": 1,
+    "requested_murabaha_amount": -1,
+    "asset_collateral_value": 1
+  },
+  "explainabilityEngine": "XGBoost Native Exact TreeSHAP (pred_contribs)"
+}

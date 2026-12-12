@@ -281,6 +281,38 @@ paths:
               schema:
                 $ref: "#/components/schemas/ExecutiveReport"
 
+  /scorer/model-info:
+    get:
+      operationId: getScorerModelInfo
+      tags: [credit]
+      summary: Get Python monotonic XGBoost model metadata and out-of-sample validation metrics
+      responses:
+        "200":
+          description: Trained Python XGBoost model metrics and monotonic constraints
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScorerModelInfo"
+
+  /scorer/score:
+    post:
+      operationId: scoreApplicant
+      tags: [credit]
+      summary: Score a live thin-file applicant using Python monotonic XGBoost, exact TreeSHAP, and deterministic Sharia rules
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplicantProfileInput"
+      responses:
+        "200":
+          description: Live applicant score, Sharia rule checks, top-3 SHAP explanations, and CFA L2 CVA estimate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplicantScoreResult"
+
 components:
   schemas:
     HealthStatus:
@@ -1109,3 +1141,182 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/RoadmapItem"
+
+    ScorerModelInfo:
+      type: object
+      required:
+        - modelName
+        - datasetSize
+        - trainSize
+        - testSize
+        - repaymentRatePercent
+        - defaultRatePercent
+        - aucRoc
+        - giniCoefficient
+        - ksStatistic
+        - brierScore
+        - accuracyPercent
+        - features
+        - monotoneConstraints
+        - explainabilityEngine
+      properties:
+        modelName:
+          type: string
+        datasetSize:
+          type: integer
+        trainSize:
+          type: integer
+        testSize:
+          type: integer
+        repaymentRatePercent:
+          type: number
+        defaultRatePercent:
+          type: number
+        aucRoc:
+          type: number
+        giniCoefficient:
+          type: number
+        ksStatistic:
+          type: number
+        brierScore:
+          type: number
+        accuracyPercent:
+          type: number
+        features:
+          type: array
+          items:
+            type: string
+        monotoneConstraints:
+          type: object
+          additionalProperties:
+            type: integer
+        explainabilityEngine:
+          type: string
+
+    ApplicantProfileInput:
+      type: object
+      required:
+        - monthly_remittance_consistency
+        - utility_payment_streak_months
+        - savings_to_income_ratio
+        - mobile_topup_regularity
+        - annual_income_aed
+        - requested_murabaha_amount
+        - asset_collateral_value
+        - merchant_halal_verified
+      properties:
+        monthly_remittance_consistency:
+          type: number
+          minimum: 0
+          maximum: 1
+        utility_payment_streak_months:
+          type: integer
+          minimum: 0
+          maximum: 60
+        savings_to_income_ratio:
+          type: number
+          minimum: 0
+          maximum: 0.8
+        mobile_topup_regularity:
+          type: number
+          minimum: 0
+          maximum: 1
+        annual_income_aed:
+          type: number
+          minimum: 12000
+          maximum: 1000000
+        requested_murabaha_amount:
+          type: number
+          minimum: 1000
+          maximum: 500000
+        asset_collateral_value:
+          type: number
+          minimum: 0
+          maximum: 500000
+        merchant_halal_verified:
+          type: boolean
+
+    ShariaRuleCheck:
+      type: object
+      required: [rule, passed, detail]
+      properties:
+        rule:
+          type: string
+        passed:
+          type: boolean
+        detail:
+          type: string
+
+    ShapFactor:
+      type: object
+      required: [feature, label, value, shapLogOdds, impactPoints, direction, explanation]
+      properties:
+        feature:
+          type: string
+        label:
+          type: string
+        value:
+          type: number
+        shapLogOdds:
+          type: number
+        impactPoints:
+          type: number
+        direction:
+          type: string
+          enum: [positive, negative]
+        explanation:
+          type: string
+
+    ApplicantScoreResult:
+      type: object
+      required:
+        - decision
+        - shariaPassed
+        - repaymentProbabilityPercent
+        - annualPdPercent
+        - creditScore
+        - financingToIncomePercent
+        - baseLogOdds
+        - shariaChecks
+        - topFactors
+        - allFactors
+        - recoveryRatePercent
+        - lgdPercent
+        - estimatedTwoYearCvaAed
+        - fairValueAed
+      properties:
+        decision:
+          type: string
+          enum: [APPROVED, MANUAL_REVIEW, REJECTED_CREDIT_RISK, REJECTED_SHARIA_RULE]
+        shariaPassed:
+          type: boolean
+        repaymentProbabilityPercent:
+          type: number
+        annualPdPercent:
+          type: number
+        creditScore:
+          type: integer
+        financingToIncomePercent:
+          type: number
+        baseLogOdds:
+          type: number
+        shariaChecks:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShariaRuleCheck"
+        topFactors:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShapFactor"
+        allFactors:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShapFactor"
+        recoveryRatePercent:
+          type: number
+        lgdPercent:
+          type: number
+        estimatedTwoYearCvaAed:
+          type: number
+        fairValueAed:
+          type: number

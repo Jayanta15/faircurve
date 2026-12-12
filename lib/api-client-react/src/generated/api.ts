@@ -25,6 +25,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ApplicantProfileInput,
+  ApplicantScoreResult,
   CreditProduct,
   CvaCalculationInput,
   CvaCalculationResult,
@@ -41,7 +43,8 @@ import type {
   RoadmapItemInput,
   RoadmapItemUpdate,
   SavedPolicy,
-  SavedPolicyInput
+  SavedPolicyInput,
+  ScorerModelInfo
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -1252,4 +1255,177 @@ export function useGetExecutiveReport<TData = Awaited<ReturnType<typeof getExecu
 
 
 
+
+export const getGetScorerModelInfoUrl = () => {
+
+
+
+
+  return `/api/scorer/model-info`
+}
+
+/**
+ * @summary Get Python monotonic XGBoost model metadata and out-of-sample validation metrics
+ */
+export const getScorerModelInfo = async ( options?: Parameters<typeof customFetch>[1]): Promise<ScorerModelInfo> => {
+
+  return customFetch<ScorerModelInfo>(getGetScorerModelInfoUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetScorerModelInfoQueryKey = () => {
+    return [
+    `/api/scorer/model-info`
+    ] as const;
+    }
+
+
+export const getGetScorerModelInfoQueryOptions = <TData = Awaited<ReturnType<typeof getScorerModelInfo>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getScorerModelInfo>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetScorerModelInfoQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getScorerModelInfo>>> = ({ signal }) => getScorerModelInfo({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getScorerModelInfo>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetScorerModelInfoQueryResult = NonNullable<Awaited<ReturnType<typeof getScorerModelInfo>>>
+export type GetScorerModelInfoQueryError = ErrorType<unknown>
+
+
+/** @summary Get Python monotonic XGBoost model metadata and out-of-sample validation metrics */
+export function useGetScorerModelInfo<TData = Awaited<ReturnType<typeof getScorerModelInfo>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getScorerModelInfo>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getScorerModelInfo>>,
+          TError,
+          Awaited<ReturnType<typeof getScorerModelInfo>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Python monotonic XGBoost model metadata and out-of-sample validation metrics */
+export function useGetScorerModelInfo<TData = Awaited<ReturnType<typeof getScorerModelInfo>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getScorerModelInfo>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getScorerModelInfo>>,
+          TError,
+          Awaited<ReturnType<typeof getScorerModelInfo>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Python monotonic XGBoost model metadata and out-of-sample validation metrics */
+export function useGetScorerModelInfo<TData = Awaited<ReturnType<typeof getScorerModelInfo>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getScorerModelInfo>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Python monotonic XGBoost model metadata and out-of-sample validation metrics */
+export function useGetScorerModelInfo<TData = Awaited<ReturnType<typeof getScorerModelInfo>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getScorerModelInfo>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetScorerModelInfoQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getScoreApplicantUrl = () => {
+
+
+
+
+  return `/api/scorer/score`
+}
+
+/**
+ * @summary Score a live thin-file applicant using Python monotonic XGBoost, exact TreeSHAP, and deterministic Sharia rules
+ */
+export const scoreApplicant = async (applicantProfileInput: ApplicantProfileInput, options?: Parameters<typeof customFetch>[1]): Promise<ApplicantScoreResult> => {
+
+  return customFetch<ApplicantScoreResult>(getScoreApplicantUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(applicantProfileInput)
+  }
+);}
+
+
+
+
+
+export const getScoreApplicantMutationKey = () => ['scoreApplicant'] as const;
+
+export const getScoreApplicantMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof scoreApplicant>>, TError,ScoreApplicantMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof scoreApplicant>>, TError,ScoreApplicantMutationVariables, TContext> => {
+
+const mutationKey = getScoreApplicantMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof scoreApplicant>>, ScoreApplicantMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  scoreApplicant(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ScoreApplicantMutationResult = NonNullable<Awaited<ReturnType<typeof scoreApplicant>>>
+    export type ScoreApplicantMutationBody = BodyType<ApplicantProfileInput>
+    export type ScoreApplicantMutationError = ErrorType<unknown>
+    export type ScoreApplicantMutationVariables = {data: BodyType<ApplicantProfileInput>}
+
+    /** @summary Score a live thin-file applicant using Python monotonic XGBoost, exact TreeSHAP, and deterministic Sharia rules */
+export const useScoreApplicant = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof scoreApplicant>>, TError,ScoreApplicantMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof scoreApplicant>>,
+        TError,
+        ScoreApplicantMutationVariables,
+        TContext
+      > => {
+      return useMutation(getScoreApplicantMutationOptions(options), queryClient);
+    }
 

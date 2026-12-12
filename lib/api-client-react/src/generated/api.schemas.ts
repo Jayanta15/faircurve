@@ -505,6 +505,115 @@ export interface ExecutiveReport {
   rolloutTimeline: RoadmapItem[];
 }
 
+export type ScorerModelInfoMonotoneConstraints = {[key: string]: number};
+
+export interface ScorerModelInfo {
+  modelName: string;
+  datasetSize: number;
+  trainSize: number;
+  testSize: number;
+  repaymentRatePercent: number;
+  defaultRatePercent: number;
+  aucRoc: number;
+  giniCoefficient: number;
+  ksStatistic: number;
+  brierScore: number;
+  accuracyPercent: number;
+  features: string[];
+  monotoneConstraints: ScorerModelInfoMonotoneConstraints;
+  explainabilityEngine: string;
+}
+
+export interface ApplicantProfileInput {
+  /**
+     * @minimum 0
+     * @maximum 1
+     */
+  monthly_remittance_consistency: number;
+  /**
+     * @minimum 0
+     * @maximum 60
+     */
+  utility_payment_streak_months: number;
+  /**
+     * @minimum 0
+     * @maximum 0.8
+     */
+  savings_to_income_ratio: number;
+  /**
+     * @minimum 0
+     * @maximum 1
+     */
+  mobile_topup_regularity: number;
+  /**
+     * @minimum 12000
+     * @maximum 1000000
+     */
+  annual_income_aed: number;
+  /**
+     * @minimum 1000
+     * @maximum 500000
+     */
+  requested_murabaha_amount: number;
+  /**
+     * @minimum 0
+     * @maximum 500000
+     */
+  asset_collateral_value: number;
+  merchant_halal_verified: boolean;
+}
+
+export interface ShariaRuleCheck {
+  rule: string;
+  passed: boolean;
+  detail: string;
+}
+
+export type ShapFactorDirection = typeof ShapFactorDirection[keyof typeof ShapFactorDirection];
+
+
+export const ShapFactorDirection = {
+  positive: 'positive',
+  negative: 'negative',
+} as const;
+
+export interface ShapFactor {
+  feature: string;
+  label: string;
+  value: number;
+  shapLogOdds: number;
+  impactPoints: number;
+  direction: ShapFactorDirection;
+  explanation: string;
+}
+
+export type ApplicantScoreResultDecision = typeof ApplicantScoreResultDecision[keyof typeof ApplicantScoreResultDecision];
+
+
+export const ApplicantScoreResultDecision = {
+  APPROVED: 'APPROVED',
+  MANUAL_REVIEW: 'MANUAL_REVIEW',
+  REJECTED_CREDIT_RISK: 'REJECTED_CREDIT_RISK',
+  REJECTED_SHARIA_RULE: 'REJECTED_SHARIA_RULE',
+} as const;
+
+export interface ApplicantScoreResult {
+  decision: ApplicantScoreResultDecision;
+  shariaPassed: boolean;
+  repaymentProbabilityPercent: number;
+  annualPdPercent: number;
+  creditScore: number;
+  financingToIncomePercent: number;
+  baseLogOdds: number;
+  shariaChecks: ShariaRuleCheck[];
+  topFactors: ShapFactor[];
+  allFactors: ShapFactor[];
+  recoveryRatePercent: number;
+  lgdPercent: number;
+  estimatedTwoYearCvaAed: number;
+  fairValueAed: number;
+}
+
 export type ListSavedPoliciesParams = {
   productId?: string;
 };

@@ -6,6 +6,9 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './applicantProfileInput';
+export * from './applicantScoreResult';
+export * from './applicantScoreResultDecision';
 export * from './creditProduct';
 export * from './cvaCalculationInput';
 export * from './cvaCalculationResult';
@@ -50,3 +53,8 @@ export * from './savedPolicy';
 export * from './savedPolicyInput';
 export * from './savedPolicyInputModelType';
 export * from './savedPolicyModelType';
+export * from './scorerModelInfo';
+export * from './scorerModelInfoMonotoneConstraints';
+export * from './shapFactor';
+export * from './shapFactorDirection';
+export * from './shariaRuleCheck';
