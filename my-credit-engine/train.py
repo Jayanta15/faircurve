@@ -65,8 +65,8 @@ repayment_status = np.where(repaid == 1, 2, np.where(fraction_repaid >= 0.40, 1,
 
 # Put everything into a table (DataFrame)
 df = pd.DataFrame({
-  "fraction_repaid": fraction_repaid
-  "repayment_status": repayment_status
+  "fraction_repaid": fraction_repaid,
+  "repayment_status": repayment_status,
   "monthly_remittance_consistency": np.round(monthly_remittance_consistency, 3),
     "utility_payment_streak_months": utility_payment_streak_months,
     "savings_to_income_ratio": np.round(savings_to_income_ratio, 3),
