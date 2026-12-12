@@ -1,5 +1,8 @@
 import numpy as np
 import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import roc_auc_score, roc_curve
+import xgboost as xgb
 
 # Seed = 42 means you get the same random numbers every time you run it
 rng = np.random.default_rng(42)
@@ -87,3 +90,55 @@ print(df.head())
 print("\nRepayment status counts (2=Full, 1=Partial, 0=Severe Default):")
 print(df["repayment_status"].value_counts().sort_index())
 print(f"Average LGD on defaults: {(1 - df.loc[df['repaid'] == 0, 'fraction_repaid']).mean() * 100:.1f}%")
+
+# --- STEP 2: Train Monotonic XGBoost Classifier ---
+
+FEATURES = [
+    "monthly_remittance_consistency",
+    "utility_payment_streak_months",
+    "savings_to_income_ratio",
+    "mobile_topup_regularity",
+    "annual_income_aed",
+    "requested_murabaha_amount",
+    "asset_collateral_value",
+]
+
+# Lock the economic direction of every feature
+MONOTONE_CONSTRAINTS = (1, 1, 1, 1, 1, -1, 1)
+
+X = df[FEATURES]
+y = df["repaid"]
+
+# Hold out 20% (400 applicants) for out-of-sample backtesting
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.20, random_state=42, stratify=y
+)
+
+model = xgb.XGBClassifier(
+    n_estimators=120,
+    max_depth=4,
+    learning_rate=0.06,
+    subsample=0.85,
+    colsample_bytree=0.85,
+    monotone_constraints=MONOTONE_CONSTRAINTS,
+    eval_metric="logloss",
+    random_state=42,
+)
+model.fit(X_train, y_train)
+
+# Predict repayment probabilities on the 400 unseen test applicants
+y_prob = model.predict_proba(X_test)[:, 1]
+
+auc = roc_auc_score(y_test, y_prob)
+gini = 2 * auc - 1
+fpr, tpr, _ = roc_curve(y_test, y_prob)
+ks = (tpr - fpr).max()
+
+print("\n--- Out-of-Sample Model Performance (400 Test Applicants) ---")
+print(f"AUC-ROC:          {auc:.4f}")
+print(f"Gini Coefficient: {gini:.4f}")
+print(f"KS Statistic:     {ks:.4f}")
+
+# Save the trained model so Step 3 can score live applicants
+model.save_model("my-credit-engine/model.json")
+print("Saved trained model to my-credit-engine/model.json")
