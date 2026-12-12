@@ -38,3 +38,53 @@ asset_collateral_value = np.round(
 
 # True for ~91% of merchants, False for ~9%
 merchant_halal_verified = rng.random(size=n) < 0.91
+financing_to_income = requested_murabaha_amount / annual_income_aed
+collateral_coverage = asset_collateral_value / requested_murabaha_amount
+
+# Positive weights = higher repayment chance; negative weight = higher default risk
+logit = (
+    -0.55
+    + 2.35 * (monthly_remittance_consistency - 0.5)
+    + 0.065 * (utility_payment_streak_months - 12)
+    + 4.40 * (savings_to_income_ratio - 0.14)
+    + 1.35 * (mobile_topup_regularity - 0.5)
+    - 4.60 * (financing_to_income - 0.25)
+    + 1.75 * collateral_coverage
+    + rng.normal(0.0, 0.55, size=n)  # real-world noise
+)
+
+repay_probability = 1 / (1 + np.exp(-logit))
+repaid = (rng.random(size=n) < repay_probability).astype(int)
+# If repaid == 1, they repaid 100% (1.0).
+# If repaid == 0 (default), they partially repaid based on collateral + random recovery.
+partial_recovery = np.clip(0.20 + 0.55 * collateral_coverage + rng.normal(0, 0.12, size=n), 0.05, 0.90)
+fraction_repaid = np.where(repaid == 1, 1.0, np.round(partial_recovery, 2))
+
+# Optional 3-class label: 2 = Fully Repaid, 1 = Partially Repaid (>= 40%), 0 = Severe Default (< 40%)
+repayment_status = np.where(repaid == 1, 2, np.where(fraction_repaid >= 0.40, 1, 0))
+
+# Put everything into a table (DataFrame)
+df = pd.DataFrame({
+  "fraction_repaid": fraction_repaid
+  "repayment_status": repayment_status
+  "monthly_remittance_consistency": np.round(monthly_remittance_consistency, 3),
+    "utility_payment_streak_months": utility_payment_streak_months,
+    "savings_to_income_ratio": np.round(savings_to_income_ratio, 3),
+    "mobile_topup_regularity": np.round(mobile_topup_regularity, 3),
+    "annual_income_aed": annual_income_aed,
+    "requested_murabaha_amount": requested_murabaha_amount,
+    "asset_collateral_value": asset_collateral_value,
+    "merchant_halal_verified": merchant_halal_verified,
+    "repaid": repaid,
+})
+
+print("Total rows:", len(df))
+print(f"Repayment rate: {df['repaid'].mean() * 100:.1f}%")
+print(f"Default rate:   {(1 - df['repaid'].mean()) * 100:.1f}%")
+print("\nFirst 5 applicants:")
+print(df.head())
+
+print("\nRepayment status counts (2=Full, 1=Partial, 0=Severe Default):")
+print(df["repayment_status"].value_counts().sort_index())
+print(f"Average LGD on defaults: {(1 - df.loc[df['repaid'] == 0, 'fraction_repaid']).mean() * 100:.1f}%")
+.pythonlibs/bin/python my-credit-engine/train.py
