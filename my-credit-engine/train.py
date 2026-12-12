@@ -87,4 +87,3 @@ print(df.head())
 print("\nRepayment status counts (2=Full, 1=Partial, 0=Severe Default):")
 print(df["repayment_status"].value_counts().sort_index())
 print(f"Average LGD on defaults: {(1 - df.loc[df['repaid'] == 0, 'fraction_repaid']).mean() * 100:.1f}%")
-.pythonlibs/bin/python my-credit-engine/train.py
