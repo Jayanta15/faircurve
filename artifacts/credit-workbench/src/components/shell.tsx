@@ -52,7 +52,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="flex items-center gap-3 px-5 py-5">
       <Mark />
       <div>
-        <div className="font-display text-[22px] leading-none text-sidebar-accent-foreground">Mizan Credit</div>
+        <div className="font-display text-[22px] leading-none text-sidebar-accent-foreground">FairCurve</div>
         <div className="mt-0.5 text-[10px] uppercase tracking-[0.2em] text-sidebar-foreground/55">Credit Intelligence</div>
       </div>
     </div>

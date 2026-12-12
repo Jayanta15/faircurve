@@ -396,7 +396,7 @@ router.get("/executive-report", async (_req, res): Promise<void> => {
 
   const report = {
     generatedDate: new Date().toISOString().split("T")[0],
-    preparedFor: "Mizan Credit Executive Committee, Chief Risk Officer & Sharia Supervisory Board",
+    preparedFor: "FairCurve Executive Committee, Chief Risk Officer & Governance Board",
     headlineSummary: `Across AED 385.5M in Sharia-compliant financing spanning three product lines, challenger AI credit models lift weighted AUC-ROC from 0.728 to 0.852 (+0.248 Gini), expand thin-file financial inclusion by +23.5 percentage points, and reduce CFA Level II portfolio CVA drag by AED ${(totalCvaSavings / 1_000_000).toFixed(2)}M while maintaining 100% Sharia and CBUAE compliance.`,
     keyFindings: [
       "Legacy scorecards exhibit critical PSI drift (0.19 to 0.29) and systematically under-approve creditworthy thin-file UAE expats and young consumers.",

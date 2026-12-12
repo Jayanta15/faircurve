@@ -333,7 +333,7 @@ export const CREDIT_PRODUCTS: CreditProductData[] = [
       psiDrift: 0.24,
     },
     challenger: {
-      modelName: "Mizan Ethical Gradient Boosting v2.1",
+      modelName: "FairCurve Ethical Gradient Boosting v2.1",
       modelType: "ml",
       aucRoc: 0.846,
       giniCoefficient: 0.692,
@@ -381,7 +381,7 @@ export const CREDIT_PRODUCTS: CreditProductData[] = [
       psiDrift: 0.29,
     },
     challenger: {
-      modelName: "Mizan Cash-Flow & Behavioral LightGBM v2.0",
+      modelName: "FairCurve Cash-Flow & Behavioral LightGBM v2.0",
       modelType: "ml",
       aucRoc: 0.828,
       giniCoefficient: 0.656,
@@ -429,7 +429,7 @@ export const CREDIT_PRODUCTS: CreditProductData[] = [
       psiDrift: 0.19,
     },
     challenger: {
-      modelName: "Mizan SME Cash-Flow & Trade Ensemble v2.2",
+      modelName: "FairCurve SME Cash-Flow & Trade Ensemble v2.2",
       modelType: "ml",
       aucRoc: 0.861,
       giniCoefficient: 0.722,
