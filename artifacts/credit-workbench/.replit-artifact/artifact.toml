@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Mal Credit Intelligence Workbench"
+description = "A 60-day credit intelligence and model evaluation workbench for Sharia-compliant neobanking across three product lines (Murabaha Personal Financing, Halal BNPL, and SME Working Capital). Evaluates baseline scorecards vs. ML models on AUC-ROC, Gini, KS, default rate, approval rate, and thin-file inclusion, with UAE CBUAE DBR and Sharia guardrails, an interactive cut-off simulator, and an executive benchmark report and AI rollout roadmap."
+version = "1.0.0"
+id = "artifacts/credit-workbench"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20202
+
+[services.development]
+run = "pnpm --filter @workspace/credit-workbench run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/credit-workbench", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/credit-workbench/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20202"
+BASE_PATH = "/"

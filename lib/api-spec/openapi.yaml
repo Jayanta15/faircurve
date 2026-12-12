@@ -1,0 +1,1111 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Mal Credit Intelligence 60-Day Model Workbench API with CFA L2 CVA and PD
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: credit
+    description: Credit intelligence, model evaluation, and CFA L2 CVA/PD operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /overview:
+    get:
+      operationId: getPortfolioOverview
+      tags: [credit]
+      summary: Get portfolio-wide 60-day credit intelligence overview including CVA and PD
+      responses:
+        "200":
+          description: Portfolio overview metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioOverview"
+
+  /products:
+    get:
+      operationId: listCreditProducts
+      tags: [credit]
+      summary: List all credit product lines with baseline and challenger ML metrics
+      responses:
+        "200":
+          description: List of credit products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CreditProduct"
+
+  /products/{productId}/evaluation:
+    get:
+      operationId: getProductEvaluation
+      tags: [credit]
+      summary: Get detailed statistical model evaluation and CFA L2 CVA/PD term structure for a product line
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Detailed model evaluation including ROC curves, decile lift, SHAP features, model gaps, and CFA L2 CVA table
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductEvaluation"
+        "404":
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /products/{productId}/cva:
+    post:
+      operationId: calculateCva
+      tags: [credit]
+      summary: Run an interactive CFA Level II CVA and PD term-structure valuation
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CvaCalculationInput"
+      responses:
+        "200":
+          description: Period-by-period CFA L2 CVA valuation breakdown
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CvaCalculationResult"
+        "404":
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /products/{productId}/simulate:
+    post:
+      operationId: simulatePolicy
+      tags: [credit]
+      summary: Run an interactive underwriting cut-off and Sharia/CBUAE guardrail simulation
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PolicySimulationInput"
+      responses:
+        "200":
+          description: Simulated portfolio outcomes including PD and CVA under the selected policy parameters
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PolicySimulationResult"
+        "404":
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /policies:
+    get:
+      operationId: listSavedPolicies
+      tags: [credit]
+      summary: List saved policy simulation scenarios
+      parameters:
+        - name: productId
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Saved policy scenarios
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SavedPolicy"
+    post:
+      operationId: savePolicyScenario
+      tags: [credit]
+      summary: Save a simulated policy scenario for stakeholder comparison
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SavedPolicyInput"
+      responses:
+        "201":
+          description: Policy scenario saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedPolicy"
+
+  /policies/{id}:
+    delete:
+      operationId: deletePolicyScenario
+      tags: [credit]
+      summary: Delete a saved policy scenario
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Policy scenario deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+        "404":
+          description: Policy scenario not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /roadmap:
+    get:
+      operationId: listRoadmapItems
+      tags: [credit]
+      summary: List 60-day AI credit rollout roadmap and training initiatives
+      responses:
+        "200":
+          description: Roadmap items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RoadmapItem"
+    post:
+      operationId: createRoadmapItem
+      tags: [credit]
+      summary: Add a new roadmap initiative or team training milestone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoadmapItemInput"
+      responses:
+        "201":
+          description: Roadmap item created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoadmapItem"
+
+  /roadmap/{id}:
+    patch:
+      operationId: updateRoadmapItem
+      tags: [credit]
+      summary: Update status, Sharia sign-off, or details of a roadmap item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoadmapItemUpdate"
+      responses:
+        "200":
+          description: Roadmap item updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoadmapItem"
+        "404":
+          description: Roadmap item not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /executive-report:
+    get:
+      operationId: getExecutiveReport
+      tags: [credit]
+      summary: Get the 60-day executive benchmark report for leadership and Sharia board review
+      responses:
+        "200":
+          description: Structured executive benchmark report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutiveReport"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    DeleteResult:
+      type: object
+      properties:
+        deleted:
+          type: boolean
+        id:
+          type: integer
+      required:
+        - deleted
+        - id
+
+    ModelMetrics:
+      type: object
+      required:
+        - modelName
+        - modelType
+        - aucRoc
+        - giniCoefficient
+        - ksStatistic
+        - predictionAccuracy
+        - approvalRate
+        - defaultRate
+        - avgAnnualPdPercent
+        - lgdPercent
+        - cvaPercentOfExposure
+        - impliedCreditSpreadBps
+        - thinFileApprovalRate
+        - psiDrift
+      properties:
+        modelName:
+          type: string
+        modelType:
+          type: string
+          enum: [baseline, ml]
+        aucRoc:
+          type: number
+        giniCoefficient:
+          type: number
+        ksStatistic:
+          type: number
+        predictionAccuracy:
+          type: number
+        approvalRate:
+          type: number
+        defaultRate:
+          type: number
+        avgAnnualPdPercent:
+          type: number
+        lgdPercent:
+          type: number
+        cvaPercentOfExposure:
+          type: number
+        impliedCreditSpreadBps:
+          type: number
+        thinFileApprovalRate:
+          type: number
+        psiDrift:
+          type: number
+
+    CreditProduct:
+      type: object
+      required:
+        - id
+        - name
+        - shariaStructure
+        - description
+        - activePortfolioAed
+        - activeBorrowers
+        - avgTicketAed
+        - defaultTenorYears
+        - recoveryRatePercent
+        - benchmarkSukukRatePercent
+        - cbuaeDbrCapPercent
+        - profitMarginPercent
+        - shariaComplianceRate
+        - baseline
+        - challenger
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        shariaStructure:
+          type: string
+        description:
+          type: string
+        activePortfolioAed:
+          type: number
+        activeBorrowers:
+          type: integer
+        avgTicketAed:
+          type: number
+        defaultTenorYears:
+          type: integer
+        recoveryRatePercent:
+          type: number
+        benchmarkSukukRatePercent:
+          type: number
+        cbuaeDbrCapPercent:
+          type: number
+        profitMarginPercent:
+          type: number
+        shariaComplianceRate:
+          type: number
+        baseline:
+          $ref: "#/components/schemas/ModelMetrics"
+        challenger:
+          $ref: "#/components/schemas/ModelMetrics"
+
+    PortfolioOverview:
+      type: object
+      required:
+        - totalPortfolioAed
+        - totalActiveBorrowers
+        - weightedBaselineAuc
+        - weightedChallengerAuc
+        - weightedGiniLift
+        - weightedDefaultRateBaseline
+        - weightedDefaultRateChallenger
+        - weightedAvgPdChallenger
+        - totalPortfolioCvaBaselineAed
+        - totalPortfolioCvaChallengerAed
+        - totalCvaSavingsAed
+        - weightedApprovalRateChallenger
+        - thinFileInclusionLiftPercent
+        - shariaComplianceRate
+        - roadmapCompletionPercent
+        - openModelGapsCount
+        - products
+      properties:
+        totalPortfolioAed:
+          type: number
+        totalActiveBorrowers:
+          type: integer
+        weightedBaselineAuc:
+          type: number
+        weightedChallengerAuc:
+          type: number
+        weightedGiniLift:
+          type: number
+        weightedDefaultRateBaseline:
+          type: number
+        weightedDefaultRateChallenger:
+          type: number
+        weightedAvgPdChallenger:
+          type: number
+        totalPortfolioCvaBaselineAed:
+          type: number
+        totalPortfolioCvaChallengerAed:
+          type: number
+        totalCvaSavingsAed:
+          type: number
+        weightedApprovalRateChallenger:
+          type: number
+        thinFileInclusionLiftPercent:
+          type: number
+        shariaComplianceRate:
+          type: number
+        roadmapCompletionPercent:
+          type: number
+        openModelGapsCount:
+          type: integer
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/CreditProduct"
+
+    RocPoint:
+      type: object
+      required: [fpr, baselineTpr, challengerTpr]
+      properties:
+        fpr:
+          type: number
+        baselineTpr:
+          type: number
+        challengerTpr:
+          type: number
+
+    DecileLiftRow:
+      type: object
+      required:
+        - decile
+        - scoreRange
+        - applicants
+        - baselineBadRate
+        - challengerBadRate
+        - avgPdPercent
+        - cumulativeCaptureRate
+      properties:
+        decile:
+          type: integer
+        scoreRange:
+          type: string
+        applicants:
+          type: integer
+        baselineBadRate:
+          type: number
+        challengerBadRate:
+          type: number
+        avgPdPercent:
+          type: number
+        cumulativeCaptureRate:
+          type: number
+
+    FeatureDriver:
+      type: object
+      required: [feature, category, importancePercent, impactDirection, ethicalNote]
+      properties:
+        feature:
+          type: string
+        category:
+          type: string
+          enum: [bureau, cash_flow, behavioral, sharia_affordability]
+        importancePercent:
+          type: number
+        impactDirection:
+          type: string
+          enum: [protective, risk_increasing]
+        ethicalNote:
+          type: string
+
+    ModelGap:
+      type: object
+      required: [id, severity, title, statisticalEvidence, recommendation, expectedGiniLift]
+      properties:
+        id:
+          type: string
+        severity:
+          type: string
+          enum: [high, medium, low]
+        title:
+          type: string
+        statisticalEvidence:
+          type: string
+        recommendation:
+          type: string
+        expectedGiniLift:
+          type: number
+
+    CvaPeriodRow:
+      type: object
+      required:
+        - period
+        - periodLabel
+        - expectedExposureAed
+        - recoveryAed
+        - lgdAed
+        - hazardRatePercent
+        - survivalProbPercent
+        - unconditionalPdPercent
+        - cumulativePdPercent
+        - expectedLossAed
+        - discountFactor
+        - pvExpectedLossAed
+      properties:
+        period:
+          type: integer
+        periodLabel:
+          type: string
+        expectedExposureAed:
+          type: number
+        recoveryAed:
+          type: number
+        lgdAed:
+          type: number
+        hazardRatePercent:
+          type: number
+        survivalProbPercent:
+          type: number
+        unconditionalPdPercent:
+          type: number
+        cumulativePdPercent:
+          type: number
+        expectedLossAed:
+          type: number
+        discountFactor:
+          type: number
+        pvExpectedLossAed:
+          type: number
+
+    CvaValuationSummary:
+      type: object
+      required:
+        - vndAed
+        - baselineCvaAed
+        - challengerCvaAed
+        - cvaSavingsAed
+        - fairValueBaselineAed
+        - fairValueChallengerAed
+        - recoveryRatePercent
+        - lgdPercent
+        - benchmarkSukukRatePercent
+        - impliedSpreadBaselineBps
+        - impliedSpreadChallengerBps
+        - cumulativePdBaselinePercent
+        - cumulativePdChallengerPercent
+        - termStructure
+      properties:
+        vndAed:
+          type: number
+        baselineCvaAed:
+          type: number
+        challengerCvaAed:
+          type: number
+        cvaSavingsAed:
+          type: number
+        fairValueBaselineAed:
+          type: number
+        fairValueChallengerAed:
+          type: number
+        recoveryRatePercent:
+          type: number
+        lgdPercent:
+          type: number
+        benchmarkSukukRatePercent:
+          type: number
+        impliedSpreadBaselineBps:
+          type: number
+        impliedSpreadChallengerBps:
+          type: number
+        cumulativePdBaselinePercent:
+          type: number
+        cumulativePdChallengerPercent:
+          type: number
+        termStructure:
+          type: array
+          items:
+            $ref: "#/components/schemas/CvaPeriodRow"
+
+    CvaCalculationInput:
+      type: object
+      required:
+        - exposureAed
+        - tenorYears
+        - annualHazardRatePercent
+        - recoveryRatePercent
+        - benchmarkSukukRatePercent
+        - murabahaProfitRatePercent
+        - amortizing
+      properties:
+        exposureAed:
+          type: number
+          minimum: 1000
+          maximum: 50000000
+        tenorYears:
+          type: integer
+          minimum: 1
+          maximum: 10
+        annualHazardRatePercent:
+          type: number
+          minimum: 0.1
+          maximum: 25
+        recoveryRatePercent:
+          type: number
+          minimum: 0
+          maximum: 90
+        benchmarkSukukRatePercent:
+          type: number
+          minimum: 0.5
+          maximum: 15
+        murabahaProfitRatePercent:
+          type: number
+          minimum: 0
+          maximum: 25
+        amortizing:
+          type: boolean
+
+    CvaCalculationResult:
+      type: object
+      required:
+        - productId
+        - productName
+        - vndAed
+        - totalCvaAed
+        - cvaPercentOfVnd
+        - fairValueAed
+        - impliedCreditSpreadBps
+        - cumulativePdPercent
+        - finalSurvivalProbPercent
+        - lgdPercent
+        - termStructure
+      properties:
+        productId:
+          type: string
+        productName:
+          type: string
+        vndAed:
+          type: number
+        totalCvaAed:
+          type: number
+        cvaPercentOfVnd:
+          type: number
+        fairValueAed:
+          type: number
+        impliedCreditSpreadBps:
+          type: number
+        cumulativePdPercent:
+          type: number
+        finalSurvivalProbPercent:
+          type: number
+        lgdPercent:
+          type: number
+        termStructure:
+          type: array
+          items:
+            $ref: "#/components/schemas/CvaPeriodRow"
+
+    ProductEvaluation:
+      type: object
+      required: [product, rocCurve, decileLift, featureDrivers, modelGaps, cvaSummary]
+      properties:
+        product:
+          $ref: "#/components/schemas/CreditProduct"
+        rocCurve:
+          type: array
+          items:
+            $ref: "#/components/schemas/RocPoint"
+        decileLift:
+          type: array
+          items:
+            $ref: "#/components/schemas/DecileLiftRow"
+        featureDrivers:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeatureDriver"
+        modelGaps:
+          type: array
+          items:
+            $ref: "#/components/schemas/ModelGap"
+        cvaSummary:
+          $ref: "#/components/schemas/CvaValuationSummary"
+
+    PolicySimulationInput:
+      type: object
+      required:
+        - modelType
+        - scoreCutoff
+        - maxDbrPercent
+        - enableAlternativeData
+        - excludeNonHalalMerchants
+      properties:
+        modelType:
+          type: string
+          enum: [baseline, ml]
+        scoreCutoff:
+          type: number
+          minimum: 450
+          maximum: 820
+        maxDbrPercent:
+          type: number
+          minimum: 30
+          maximum: 60
+        enableAlternativeData:
+          type: boolean
+        excludeNonHalalMerchants:
+          type: boolean
+
+    RiskBandOutcome:
+      type: object
+      required: [band, applicants, approved, defaultRate, avgPdPercent, avgScore]
+      properties:
+        band:
+          type: string
+        applicants:
+          type: integer
+        approved:
+          type: integer
+        defaultRate:
+          type: number
+        avgPdPercent:
+          type: number
+        avgScore:
+          type: number
+
+    PolicySimulationResult:
+      type: object
+      required:
+        - productId
+        - productName
+        - totalApplicantsEvaluated
+        - approvedCount
+        - approvalRate
+        - defaultRate
+        - avgPdPercent
+        - estimatedCvaAed
+        - impliedCreditSpreadBps
+        - thinFileApprovalRate
+        - expectedProfitAed
+        - expectedLossAed
+        - netPortfolioMarginAed
+        - dbrBlockedCount
+        - shariaBlockedCount
+        - cbuaeCompliant
+        - defaultRateDeltaVsBaseline
+        - approvalRateDeltaVsBaseline
+        - riskBands
+      properties:
+        productId:
+          type: string
+        productName:
+          type: string
+        totalApplicantsEvaluated:
+          type: integer
+        approvedCount:
+          type: integer
+        approvalRate:
+          type: number
+        defaultRate:
+          type: number
+        avgPdPercent:
+          type: number
+        estimatedCvaAed:
+          type: number
+        impliedCreditSpreadBps:
+          type: number
+        thinFileApprovalRate:
+          type: number
+        expectedProfitAed:
+          type: number
+        expectedLossAed:
+          type: number
+        netPortfolioMarginAed:
+          type: number
+        dbrBlockedCount:
+          type: integer
+        shariaBlockedCount:
+          type: integer
+        cbuaeCompliant:
+          type: boolean
+        defaultRateDeltaVsBaseline:
+          type: number
+        approvalRateDeltaVsBaseline:
+          type: number
+        riskBands:
+          type: array
+          items:
+            $ref: "#/components/schemas/RiskBandOutcome"
+
+    SavedPolicy:
+      type: object
+      required:
+        - id
+        - name
+        - productId
+        - modelType
+        - scoreCutoff
+        - maxDbrPercent
+        - enableAlternativeData
+        - excludeNonHalalMerchants
+        - approvalRate
+        - defaultRate
+        - avgPdPercent
+        - estimatedCvaAed
+        - thinFileApprovalRate
+        - netPortfolioMarginAed
+        - cbuaeCompliant
+        - createdAt
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        productId:
+          type: string
+        modelType:
+          type: string
+          enum: [baseline, ml]
+        scoreCutoff:
+          type: number
+        maxDbrPercent:
+          type: number
+        enableAlternativeData:
+          type: boolean
+        excludeNonHalalMerchants:
+          type: boolean
+        approvalRate:
+          type: number
+        defaultRate:
+          type: number
+        avgPdPercent:
+          type: number
+        estimatedCvaAed:
+          type: number
+        thinFileApprovalRate:
+          type: number
+        netPortfolioMarginAed:
+          type: number
+        cbuaeCompliant:
+          type: boolean
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    SavedPolicyInput:
+      type: object
+      required:
+        - name
+        - productId
+        - modelType
+        - scoreCutoff
+        - maxDbrPercent
+        - enableAlternativeData
+        - excludeNonHalalMerchants
+      properties:
+        name:
+          type: string
+          minLength: 1
+        productId:
+          type: string
+        modelType:
+          type: string
+          enum: [baseline, ml]
+        scoreCutoff:
+          type: number
+        maxDbrPercent:
+          type: number
+        enableAlternativeData:
+          type: boolean
+        excludeNonHalalMerchants:
+          type: boolean
+        notes:
+          type: string
+
+    RoadmapItem:
+      type: object
+      required:
+        - id
+        - phase
+        - category
+        - title
+        - productId
+        - owner
+        - targetDay
+        - status
+        - shariaSignOff
+        - expectedImpact
+        - description
+      properties:
+        id:
+          type: integer
+        phase:
+          type: string
+          enum: [days_1_20, days_21_40, days_41_60]
+        category:
+          type: string
+          enum: [model_audit, ai_rollout, sharia_governance, team_training]
+        title:
+          type: string
+        productId:
+          type: string
+        owner:
+          type: string
+        targetDay:
+          type: integer
+        status:
+          type: string
+          enum: [planned, in_progress, completed, at_risk]
+        shariaSignOff:
+          type: string
+          enum: [not_required, pending, approved]
+        expectedImpact:
+          type: string
+        description:
+          type: string
+
+    RoadmapItemInput:
+      type: object
+      required:
+        - phase
+        - category
+        - title
+        - productId
+        - owner
+        - targetDay
+        - expectedImpact
+        - description
+      properties:
+        phase:
+          type: string
+          enum: [days_1_20, days_21_40, days_41_60]
+        category:
+          type: string
+          enum: [model_audit, ai_rollout, sharia_governance, team_training]
+        title:
+          type: string
+          minLength: 1
+        productId:
+          type: string
+        owner:
+          type: string
+        targetDay:
+          type: integer
+          minimum: 1
+          maximum: 90
+        status:
+          type: string
+          enum: [planned, in_progress, completed, at_risk]
+        shariaSignOff:
+          type: string
+          enum: [not_required, pending, approved]
+        expectedImpact:
+          type: string
+        description:
+          type: string
+
+    RoadmapItemUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [planned, in_progress, completed, at_risk]
+        shariaSignOff:
+          type: string
+          enum: [not_required, pending, approved]
+        owner:
+          type: string
+        targetDay:
+          type: integer
+          minimum: 1
+          maximum: 90
+        expectedImpact:
+          type: string
+
+    ExecutiveBenchmarkRow:
+      type: object
+      required:
+        - productId
+        - productName
+        - shariaStructure
+        - baselineAuc
+        - challengerAuc
+        - giniGain
+        - defaultRateReductionBps
+        - avgPdChallengerPercent
+        - cvaSavingsAed
+        - thinFileInclusionGainPercent
+        - recommendedAction
+      properties:
+        productId:
+          type: string
+        productName:
+          type: string
+        shariaStructure:
+          type: string
+        baselineAuc:
+          type: number
+        challengerAuc:
+          type: number
+        giniGain:
+          type: number
+        defaultRateReductionBps:
+          type: number
+        avgPdChallengerPercent:
+          type: number
+        cvaSavingsAed:
+          type: number
+        thinFileInclusionGainPercent:
+          type: number
+        recommendedAction:
+          type: string
+
+    ExecutiveReport:
+      type: object
+      required:
+        - generatedDate
+        - preparedFor
+        - headlineSummary
+        - keyFindings
+        - shariaGuardrailsSummary
+        - benchmarks
+        - trainingReadiness
+        - rolloutTimeline
+      properties:
+        generatedDate:
+          type: string
+        preparedFor:
+          type: string
+        headlineSummary:
+          type: string
+        keyFindings:
+          type: array
+          items:
+            type: string
+        shariaGuardrailsSummary:
+          type: array
+          items:
+            type: string
+        benchmarks:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExecutiveBenchmarkRow"
+        trainingReadiness:
+          type: object
+          required: [completedSessions, totalSessions, teamSize, focusAreas]
+          properties:
+            completedSessions:
+              type: integer
+            totalSessions:
+              type: integer
+            teamSize:
+              type: integer
+            focusAreas:
+              type: array
+              items:
+                type: string
+        rolloutTimeline:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoadmapItem"

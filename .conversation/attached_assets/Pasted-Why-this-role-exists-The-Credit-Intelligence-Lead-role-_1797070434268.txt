@@ -1,0 +1,33 @@
+Why this role exists
+The Credit Intelligence Lead role exists to address the increasing demand for innovative credit assessment methods that are both ethical and aligned with Islamic finance principles. As Mal seeks to expand its customer base, it is crucial to develop intelligent credit solutions that minimize risk while promoting financial inclusion for our users.
+By establishing robust credit intelligence frameworks, this role directly supports our mission to offer modern banking solutions that are both Sharia-compliant and customer-focused, ensuring that we remain at the forefront of the neobanking revolution.
+About the Role
+As the Credit Intelligence Lead at Mal, you will play a pivotal role in shaping our innovative approach to risk management and credit assessment. Your day-to-day responsibilities will involve leveraging data analytics and AI to develop sophisticated credit models that align with our mission of providing ethical financial services. You will collaborate closely with cross-functional teams, including data scientists and financial analysts, to drive insights and strategies that enhance our credit offerings while adhering to Sharia principles.
+In this leadership position, you will be instrumental in guiding our Credit Intelligence team to create a seamless banking experience for our customers. Your expertise will not only contribute to the growth of our credit portfolio but will also ensure that our practices reflect the values of integrity and responsibility that underpin our organization. Join us in redefining the financial landscape for Muslims worldwide.
+Key Responsibilities
+Develop and implement advanced credit scoring models using AI and machine learning techniques.
+Collaborate with data scientists to analyze customer data and identify trends that inform credit risk strategies.
+Lead initiatives to enhance credit risk assessment processes, ensuring compliance with Sharia finance regulations.
+Monitor and report on credit portfolio performance, adjusting strategies as needed based on emerging data insights.
+Mentor and guide junior team members, fostering a culture of learning and development within the Credit Intelligence team.
+Communicate findings and recommendations to senior management and stakeholders effectively.
+Stay current with industry trends and regulatory changes impacting credit risk practices.
+Must-Have Qualifications
+Proven experience in credit risk analysis and management, ideally within a financial services environment.
+Strong analytical skills with a deep understanding of statistical modeling and machine learning applications.
+Familiarity with Sharia-compliant finance principles and ethical banking practices.
+Excellent communication skills, capable of presenting complex data insights to non-technical stakeholders.
+Leadership experience with a track record of managing cross-functional teams and driving project success.
+Proficiency in data analytics tools and programming languages such as Python or R.
+Nice to Have
+Experience in the neobanking or fintech sectors with a focus on ethical finance.
+Knowledge of regulatory frameworks governing credit and risk assessment in the UAE and wider MENA region.
+Certification in risk management or credit analysis (e.g., FRM, CFA).
+Familiarity with Islamic finance concepts and practices beyond credit risk.
+Multilingual capabilities, especially in Arabic, to engage with a diverse customer base.
+First 60 Days
+Conduct a quantitative evaluation of current credit risk assessment models for at least three distinct product lines, identifying specific model gaps and improvement opportunities using statistical performance metrics such as AUC-ROC and Gini coefficient.
+Establish and baseline product-level KPIs, including default rate, approval rate, and model prediction accuracy, for each credit product.
+Design a data-driven roadmap to implement or upgrade AI-powered credit scoring models tailored to each product, ensuring alignment with ethical risk parameters.
+Launch targeted training sessions for the Credit Intelligence team, focusing on quantitative model evaluation and deployment strategies.
+Deliver an initial executive report quantifying model performance benchmarks, prioritized improvements, and a timeline for AI model rollouts across all credit product portfolios.
