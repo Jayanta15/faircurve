@@ -1,3 +1,4 @@
+import path from "node:path";
 import express, { type Express } from "express";
 import cors from "cors";
 import pinoHttp from "pino-http";
@@ -30,5 +31,14 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/api", router);
+// Serve the built dashboard from the same server when STATIC_DIR is set (used on Render)
+const staticDir = process.env["STATIC_DIR"];
+if (staticDir) {
+  const root = path.resolve(staticDir);
+  app.use(express.static(root));
+  app.get(/^(?!\/api).*/, (_req, res) => {
+    res.sendFile(path.join(root, "index.html"));
+  });
+}
 
 export default app;
