@@ -59,7 +59,7 @@ export function Shell({ children }: { children: ReactNode }) {
   );
   const foot = (
     <div className="mt-auto space-y-2 border-t border-sidebar-border px-5 py-4 text-[11px] text-sidebar-foreground/55">
-      <div className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[hsl(160_60%_50%)]" /> Live evaluation window</div>
+      <div className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[hsl(160_60%_50%)]" /> Prototype on synthetic data</div>
       <div className="font-num">60-day programme | UAE / MENA</div>
       <div>Sharia Supervisory Board review track</div>
     </div>
@@ -85,7 +85,12 @@ export function Shell({ children }: { children: ReactNode }) {
       )}
 
       <main className="min-w-0 flex-1 px-4 pb-16 pt-[84px] md:px-8 lg:pt-7">
-        <div className="mx-auto max-w-[1440px]">{children}</div>
+        <div className="mx-auto max-w-[1440px]">
+          <div className="no-print mb-5 rounded-md border border-border bg-muted/60 px-4 py-2.5 text-[12px] leading-relaxed text-muted-foreground" data-testid="banner-prototype">
+            <span className="font-semibold text-foreground">Prototype.</span> Portfolio sizes, borrower counts and baseline vs challenger results are an illustrative scenario, not live bank data. A separate Python pipeline trains a Monotonic XGBoost model on 2,000 synthetic thin-file profiles, which scores AUC-ROC 0.742, Gini 0.484, KS 0.370 on a 400-profile holdout.
+          </div>
+          {children}
+        </div>
       </main>
     </div>
   );

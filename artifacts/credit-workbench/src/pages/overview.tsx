@@ -11,10 +11,10 @@ export default function Overview() {
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="Portfolio Overview | Day 60 Readout"
+        eyebrow="Portfolio Overview | Illustrative Day 60 Readout"
         title={<>Three books. <span className="italic text-primary">One verdict</span> on the challenger.</>}
         sub="Baseline scorecard versus Challenger ML across Murabaha Personal Financing, Halal BNPL and SME Working Capital, weighted by active exposure."
-        right={data && <Pill tone="teal">{pct(data.shariaComplianceRate)} Sharia compliant</Pill>}
+        right={data && <Pill tone="teal">Sharia screens applied (prototype)</Pill>}
       />
       {isLoading && <SkeletonGrid stats={8} />}
       {isError && <ErrorState onRetry={() => refetch()} />}
@@ -109,7 +109,7 @@ export default function Overview() {
                       <Cmp b={bps(p.baseline.impliedCreditSpreadBps)} c={bps(p.challenger.impliedCreditSpreadBps)} />
                       <Cmp b={pct(p.baseline.thinFileApprovalRate)} c={pct(p.challenger.thinFileApprovalRate)} />
                       <td className="font-num px-3"><span className={p.challenger.psiDrift > 0.1 ? "text-clay" : ""}>{dec(p.challenger.psiDrift, 3)}</span></td>
-                      <td className="font-num px-3">{pct(p.shariaComplianceRate)}</td>
+                      <td className="font-num px-3">Screened</td>
                       <td className="px-3">
                         <Link href={`/evaluation?product=${p.id}`} className="inline-flex items-center gap-0.5 text-primary transition hover:gap-1.5" data-testid={`link-evaluate-${p.id}`}>
                           Evaluate <ArrowUpRight className="h-3.5 w-3.5" />

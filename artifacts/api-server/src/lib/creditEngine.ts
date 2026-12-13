@@ -167,7 +167,7 @@ function round(val: number, decimals = 2): number {
 }
 
 /**
- * CFA Level II Fixed Income / Credit Analysis Models CVA & PD Valuation Engine.
+ * Hazard-rate CVA and PD valuation engine.
  * Computes period-by-period Expected Exposure (EE), Recovery, LGD, Survival Probability (PS),
  * Unconditional Probability of Default (POD = PS_{t-1} * hazard), Expected Loss (EL = LGD * POD),
  * Discount Factor (DF = 1 / (1 + r_sukuk)^t), PV of Expected Loss (PVEL), Total CVA,
@@ -262,7 +262,7 @@ export function computeCvaTermStructure(
   const fairValueAed = Math.max(0, vndAed - totalCvaAed);
   const cvaPercentOfVnd = vndAed > 0 ? (totalCvaAed / vndAed) * 100 : 0;
 
-  // Solve for implied yield on Fair Value vs VND using binary search to get exact CFA L2 credit spread
+  // Solve for implied yield on Fair Value vs VND using binary search to get exact implied credit spread
   const solveYield = (targetPv: number): number => {
     let lo = -0.05;
     let hi = 0.6;
@@ -637,7 +637,7 @@ const FEATURE_DRIVERS: Record<string, FeatureDriverData[]> = {
       category: "cash_flow",
       importancePercent: 17.4,
       impactDirection: "risk_increasing",
-      ethicalNote: "Directly informs LGD and recovery rate assumptions in CFA L2 CVA pricing.",
+      ethicalNote: "Directly informs LGD and recovery rate assumptions in hazard-rate CVA pricing.",
     },
     {
       feature: "Underlying Asset / Trade Invoice Verification",
@@ -722,7 +722,7 @@ const MODEL_GAPS: Record<string, ModelGapData[]> = {
       severity: "medium",
       title: "Static LGD Assumption Across Unsecured vs. Inventory-Backed Trade",
       statisticalEvidence: "Uniform 55% LGD overstates CVA on verified inventory Murabaha where historical recovery averages 54% (46% LGD).",
-      recommendation: "Link collateral verification score directly into CFA L2 CVA LGD module for accurate Sharia profit pricing.",
+      recommendation: "Link collateral verification score directly into hazard-rate CVA LGD module for accurate Sharia profit pricing.",
       expectedGiniLift: 0.064,
     },
   ],
@@ -981,7 +981,7 @@ export function runPolicySimulation(
   const expectedLossAed = round(expectedLossSum * scaleFactor, 0);
   const netPortfolioMarginAed = round(expectedProfitAed - expectedLossAed, 0);
 
-  // Compute CFA L2 CVA on the simulated approved book
+  // Compute hazard-rate CVA on the simulated approved book
   const simulatedCva =
     approvedCount > 0
       ? computeCvaTermStructure(product.id, product.name, {

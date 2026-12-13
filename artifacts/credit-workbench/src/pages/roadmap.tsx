@@ -60,13 +60,13 @@ export default function Roadmap() {
   const patch = (item: RoadmapItem, d: RoadmapItemUpdate) =>
     update.mutate({ id: item.id, data: d }, {
       onSuccess: () => { invalidate(); toast({ title: "Roadmap updated", description: item.title }); },
-      onError: () => toast({ title: "Update failed", variant: "destructive" }),
+      onError: () => toast({ title: "Update failed", description: "Editing is turned off in the public demo.", variant: "destructive" }),
     });
 
   const submit = () =>
     create.mutate({ data: { ...form, targetDay: Number(form.targetDay), productId: form.productId || "all" } }, {
       onSuccess: () => { invalidate(); setOpen(false); setForm(BLANK); toast({ title: "Milestone added" }); },
-      onError: () => toast({ title: "Could not add milestone", variant: "destructive" }),
+      onError: () => toast({ title: "Could not add milestone", description: "Editing is turned off in the public demo.", variant: "destructive" }),
     });
 
   const valid = form.title.trim() && form.owner.trim() && form.expectedImpact.trim() && form.description.trim() && form.targetDay >= 1 && form.targetDay <= 90;

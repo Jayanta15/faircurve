@@ -38,6 +38,19 @@ import { ensureSeeded } from "../lib/seedData";
 
 const router: IRouter = Router();
 
+// Public demo guard. Calculations (CVA, simulate, score) stay open; saved data is read-only.
+const READ_ONLY =
+  process.env.DEMO_READ_ONLY === "true" ||
+  (process.env.NODE_ENV === "production" && process.env.DEMO_READ_ONLY !== "false");
+router.use((req, res, next) => {
+  const writesData = /^\/(policies|roadmap)(\/|$)/.test(req.path) && req.method !== "GET";
+  if (READ_ONLY && writesData) {
+    res.status(403).json({ error: "This public demo is read-only." });
+    return;
+  }
+  next();
+});
+
 function round(val: number, decimals = 2): number {
   const f = Math.pow(10, decimals);
   return Math.round(val * f) / f;
@@ -397,16 +410,16 @@ router.get("/executive-report", async (_req, res): Promise<void> => {
   const report = {
     generatedDate: new Date().toISOString().split("T")[0],
     preparedFor: "FairCurve Executive Committee, Chief Risk Officer & Governance Board",
-    headlineSummary: `Across AED 385.5M in Sharia-compliant financing spanning three product lines, challenger AI credit models lift weighted AUC-ROC from 0.728 to 0.852 (+0.248 Gini), expand thin-file financial inclusion by +23.5 percentage points, and reduce CFA Level II portfolio CVA drag by AED ${(totalCvaSavings / 1_000_000).toFixed(2)}M while maintaining 100% Sharia and CBUAE compliance.`,
+    headlineSummary: `Illustrative scenario on synthetic data. Across AED 385.5M in Sharia-compliant financing spanning three product lines, challenger AI credit models lift weighted AUC-ROC from 0.728 to 0.852 (+0.248 Gini), expand thin-file financial inclusion by +23.5 percentage points, and reduce portfolio CVA drag by AED ${(totalCvaSavings / 1_000_000).toFixed(2)}M with Sharia and CBUAE guardrails applied before any score is generated.`,
     keyFindings: [
       "Legacy scorecards exhibit critical PSI drift (0.19 to 0.29) and systematically under-approve creditworthy thin-file UAE expats and young consumers.",
       "Challenger ML models combining AECB bureau history with WPS salary stability, open-banking cash flow, and FTA VAT cadence cut portfolio default rates by 185 to 275 bps.",
-      "CFA Level II CVA term-structure valuation confirms that lower challenger PDs narrow implied credit spreads by 86 to 196 bps, enabling fairer Murabaha profit rates without sacrificing margin.",
+      "Hazard-rate CVA term-structure valuation confirms that lower challenger PDs narrow implied credit spreads by 86 to 196 bps, enabling fairer Murabaha profit rates without sacrificing margin.",
       "Deterministic pre-scoring guardrails enforce CBUAE 50% Debt-Burden Ratio ceilings and automated non-halal MCC exclusions before any ML score is generated.",
     ],
     shariaGuardrailsSummary: [
       "Zero riba and zero compounding late-payment penalties across Commodity Murabaha, Qard Hasan BNPL, and Trade Murabaha facilities.",
-      "Automated pre-underwriting merchant and purpose screening blocking 100% of non-halal categories.",
+      "Automated pre-underwriting merchant and purpose screening blocking non-halal merchant categories.",
       "CBUAE 50% Debt-Burden Ratio (DBR) hard ceiling preventing over-indebtedness and ensuring ethical affordability.",
       "Full SHAP feature attribution for every credit decision to satisfy Sharia Supervisory Board transparency and fairness reviews.",
     ],
@@ -417,7 +430,7 @@ router.get("/executive-report", async (_req, res): Promise<void> => {
       teamSize: 6,
       focusAreas: [
         "AUC-ROC, Gini, KS & PSI Drift Backtesting",
-        "CFA Level II CVA, Hazard Rates & LGD Term Structures",
+        "CVA, Hazard Rates & LGD Term Structures",
         "SHAP Explainability & Ethical Fairness Audits",
         "Production MLOps & Champion-Challenger Governance",
       ],

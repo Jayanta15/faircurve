@@ -65,7 +65,7 @@ export default function Simulator() {
       { data: { name: name.trim(), productId, ...input, notes: notes.trim() || undefined } },
       {
         onSuccess: (p) => { invalidate(); setSaveOpen(false); setName(""); setNotes(""); toast({ title: "Scenario saved", description: p.name }); },
-        onError: () => toast({ title: "Could not save scenario", variant: "destructive" }),
+        onError: () => toast({ title: "Could not save scenario", description: "Saving is turned off in the public demo.", variant: "destructive" }),
       },
     );
   };
@@ -74,7 +74,7 @@ export default function Simulator() {
     const id = toDelete.id;
     delPol.mutate({ id }, {
       onSuccess: () => { invalidate(); setCompare((c) => c.filter((x) => x !== id)); toast({ title: "Scenario deleted" }); },
-      onError: () => toast({ title: "Delete failed", variant: "destructive" }),
+      onError: () => toast({ title: "Delete failed", description: "Deleting is turned off in the public demo.", variant: "destructive" }),
       onSettled: () => setToDelete(null),
     });
   };

@@ -42,7 +42,7 @@ export default function Evaluation() {
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="Model Evaluation | CFA Level II CVA & PD"
+        eyebrow="Model Evaluation | Hazard-rate CVA & PD"
         title={<>Scorecard against <span className="italic text-primary">challenger</span>, priced to the dirham.</>}
         sub="Discrimination, calibration, explainability and the hazard-rate CVA term structure for each Sharia-compliant product line."
         right={<ProductSwitcher value={productId} onChange={setProduct} />}
@@ -135,7 +135,7 @@ export default function Evaluation() {
             </Panel>
           </div>
 
-          <Panel kicker="CFA Level II | Hazard-rate valuation" title="CVA and PD term structure" bodyClass="p-0"
+          <Panel kicker="Hazard-rate valuation" title="CVA and PD term structure" bodyClass="p-0"
             right={<div className="font-num hidden gap-4 text-[11px] md:flex"><span>VND {aed(s.vndAed, true)}</span><span>RR {pctRaw(s.recoveryRatePercent, 1)}</span><span>LGD {pctRaw(s.lgdPercent, 1)}</span><span>Sukuk {pctRaw(s.benchmarkSukukRatePercent)}</span></div>}>
             <div className="grid gap-px bg-border sm:grid-cols-2">
               <FV label="Fair value, Baseline" v={s.fairValueBaselineAed} cva={s.baselineCvaAed} spread={s.impliedSpreadBaselineBps} />
@@ -229,7 +229,7 @@ function CvaCalculator({ product }: { product: CreditProduct }) {
   ];
 
   return (
-    <Panel kicker="Interactive | CFA L2" title={<span className="flex items-center gap-2"><Calculator className="h-4 w-4 text-brass" /> CVA and PD calculator</span>}
+    <Panel kicker="Interactive | Hazard-rate model" title={<span className="flex items-center gap-2"><Calculator className="h-4 w-4 text-brass" /> CVA and PD calculator</span>}
       right={calc.isPending ? <span className="text-[11px] text-muted-foreground">Repricing...</span> : <Pill tone="teal"><ShieldCheck className="h-3 w-3" /> Live</Pill>}
       bodyClass="grid gap-5 lg:grid-cols-[320px_1fr]">
       <div className="space-y-4">

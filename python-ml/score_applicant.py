@@ -1,10 +1,10 @@
 """
 FairCurve Live Thin-File Applicant Scorer (Python + Monotonic XGBoost + Native TreeSHAP).
 Reads JSON applicant payload from stdin and returns:
-- Deterministic Sharia & Ethical rule checks (halal merchant + 40% annual income cap + zero compounding interest)
+- Deterministic Sharia & Ethical rule checks (halal merchant + CBUAE 50% debt burden ratio + zero compounding interest)
 - Monotonic XGBoost repayment probability, PD %, and credit score (450-820)
 - Top 3 human-readable SHAP drivers + full exact TreeSHAP attribution
-- Implied LGD & CFA Level II 2-Year CVA estimate tied to collateral & predicted PD
+- Implied LGD and hazard-rate full-tenor CVA estimate tied to collateral & predicted PD
 """
 
 import json
@@ -89,16 +89,15 @@ def human_explanation(feature: str, value: float, shap_val: float) -> str:
     return f"{feature}: {value}"
 
 
-def compute_applicant_cva(exposure_aed: float, annual_pd: float, collateral_aed: float) -> dict:
+def compute_applicant_cva(exposure_aed: float, annual_pd: float, collateral_aed: float, tenor_years: int, profit_rate: float) -> dict:
     # Recovery rate reflects tangible Murabaha collateral coverage plus base unsecured recovery (20%)
     collateral_coverage = min(1.0, collateral_aed / max(exposure_aed, 1.0))
     recovery_rate = min(0.85, 0.20 + 0.65 * collateral_coverage)
     lgd_rate = 1.0 - recovery_rate
     r_sukuk = 0.0465
-    tenor_years = 2
-    profit_rate = 0.062
+    
 
-    total_deferred = exposure_aed * (1.0 + profit_rate * tenor_years * 0.56)
+    total_deferred = exposure_aed * (1.0 + profit_rate * tenor_years)
     level_cf = total_deferred / tenor_years
 
     vnd = sum(level_cf / ((1.0 + r_sukuk) ** t) for t in range(1, tenor_years + 1))
@@ -116,7 +115,7 @@ def compute_applicant_cva(exposure_aed: float, annual_pd: float, collateral_aed:
     return {
         "recoveryRatePercent": round(recovery_rate * 100.0, 1),
         "lgdPercent": round(lgd_rate * 100.0, 1),
-        "estimatedTwoYearCvaAed": round(total_cva, 2),
+        "estimatedLifetimeCvaAed": round(total_cva, 2),
         "fairValueAed": round(max(0.0, vnd - total_cva), 2),
     }
 
@@ -142,8 +141,18 @@ def score(payload: dict) -> dict:
     annual_income = float(payload["annual_income_aed"])
     requested_amount = float(payload["requested_murabaha_amount"])
     income_ratio = requested_amount / max(annual_income, 1.0)
-    within_income_cap = income_ratio <= 0.40
 
+    existing_repayments = float(payload.get("existing_monthly_repayments_aed", 0))
+    tenor_months = int(payload.get("tenor_months", 48))
+    profit_rate = float(payload.get("profit_rate_percent", 6.4)) / 100
+    tenor_years = tenor_months / 12
+
+    total_deferred_price = requested_amount * (1 + profit_rate * tenor_years)
+    new_monthly_instalment = total_deferred_price / tenor_months
+
+    monthly_income = annual_income / 12
+    dbr = (existing_repayments + new_monthly_instalment) / max(monthly_income, 1.0)
+    within_dbr_cap = dbr <= 0.50
     sharia_checks = [
         {
             "rule": "Halal Merchant Verification",
@@ -155,14 +164,14 @@ def score(payload: dict) -> dict:
             ),
         },
         {
-            "rule": "40% Annual Income Affordability Cap",
-            "passed": within_income_cap,
-            "detail": (
-                f"Financing is {income_ratio * 100:.1f}% of annual income (within 40.0% ethical cap)."
-                if within_income_cap
-                else f"Rejected: Financing is {income_ratio * 100:.1f}% of annual income, exceeding the 40.0% ceiling."
-            ),
-        },
+    "rule": "CBUAE 50% Debt Burden Ratio",
+    "passed": within_dbr_cap,
+    "detail": (
+        f"Total monthly repayments are {dbr * 100:.1f}% of monthly income (within the 50.0% CBUAE cap)."
+        if within_dbr_cap
+        else f"Rejected: Total monthly repayments are {dbr * 100:.1f}% of monthly income, above the 50.0% CBUAE cap."
+    ),
+},
         {
             "rule": "Zero Compounding Interest (Fixed Murabaha)",
             "passed": True,
@@ -170,7 +179,7 @@ def score(payload: dict) -> dict:
         },
     ]
 
-    all_sharia_passed = merchant_halal and within_income_cap
+    all_sharia_passed = merchant_halal and within_dbr_cap
 
     if not all_sharia_passed:
         decision = "REJECTED_SHARIA_RULE"
@@ -203,6 +212,8 @@ def score(payload: dict) -> dict:
         exposure_aed=requested_amount,
         annual_pd=annual_pd,
         collateral_aed=float(payload["asset_collateral_value"]),
+                tenor_years=max(1, round(tenor_years)),
+        profit_rate=profit_rate,
     )
 
     return {
@@ -211,7 +222,7 @@ def score(payload: dict) -> dict:
         "repaymentProbabilityPercent": round(repay_prob * 100.0, 2),
         "annualPdPercent": round(annual_pd * 100.0, 2),
         "creditScore": credit_score,
-        "financingToIncomePercent": round(income_ratio * 100.0, 1),
+        "debtBurdenRatioPercent": round(dbr * 100.0, 1),
         "baseLogOdds": round(base_value, 4),
         "shariaChecks": sharia_checks,
         "topFactors": top_3,

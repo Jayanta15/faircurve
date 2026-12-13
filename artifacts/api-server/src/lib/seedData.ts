@@ -1,5 +1,5 @@
 import { db, savedPoliciesTable, roadmapItemsTable } from "@workspace/db";
-import { count } from "drizzle-orm";
+import { count, sql } from "drizzle-orm";
 import { runPolicySimulation } from "./creditEngine";
 import { logger } from "./logger";
 
@@ -17,6 +17,14 @@ export function ensureSeeded(): Promise<void> {
 }
 
 async function doSeed(): Promise<void> {
+  // One-off cleanup for databases seeded before credential labels were removed
+  await db.execute(sql`UPDATE roadmap_items SET
+    title = replace(replace(title, 'CFA L2 CVA', 'Hazard-rate CVA'), 'CFA L2', 'Hazard-rate'),
+    expected_impact = replace(replace(expected_impact, 'CFA L2 CVA', 'hazard-rate CVA'), 'CFA L2', 'hazard-rate'),
+    description = replace(replace(description, 'CFA L2 CVA', 'hazard-rate CVA'), 'CFA L2', 'hazard-rate')
+    WHERE title LIKE '%CFA%' OR expected_impact LIKE '%CFA%' OR description LIKE '%CFA%'`);
+  await db.execute(sql`UPDATE roadmap_items SET expected_impact = 'Deterministic Sharia and CBUAE checks run before any ML score'
+    WHERE expected_impact = '100% deterministic Sharia and CBUAE compliance prior to ML scoring'`);
   const [{ value: policyCount }] = await db
     .select({ value: count() })
     .from(savedPoliciesTable);
@@ -101,7 +109,7 @@ async function doSeed(): Promise<void> {
         targetDay: 12,
         status: "completed",
         shariaSignOff: "approved",
-        expectedImpact: "Baselines AUC-ROC, Gini, KS, PSI drift, and CFA L2 CVA across AED 385.5M book",
+        expectedImpact: "Baselines AUC-ROC, Gini, KS, PSI drift, and hazard-rate CVA across AED 385.5M book",
         description:
           "Completed backtesting across Murabaha Personal, Halal BNPL, and SME Working Capital portfolios, exposing 0.24-0.29 PSI drift and thin-file under-inclusion.",
       },
@@ -114,7 +122,7 @@ async function doSeed(): Promise<void> {
         targetDay: 18,
         status: "completed",
         shariaSignOff: "approved",
-        expectedImpact: "100% deterministic Sharia and CBUAE compliance prior to ML scoring",
+        expectedImpact: "Deterministic Sharia and CBUAE checks run before any ML score",
         description:
           "Codified pre-scoring merchant category screening and CBUAE 50% Debt-Burden Ratio ceilings with zero-riba, zero-compounding-fee enforcement.",
       },
@@ -160,7 +168,7 @@ async function doSeed(): Promise<void> {
       {
         phase: "days_21_40",
         category: "team_training",
-        title: "Workshop 2: CFA L2 CVA/PD Term Structures & SHAP Explainability",
+        title: "Workshop 2: Hazard-rate CVA/PD Term Structures & SHAP Explainability",
         productId: "all",
         owner: "Credit Intelligence Lead",
         targetDay: 38,

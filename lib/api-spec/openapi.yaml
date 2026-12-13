@@ -3,7 +3,7 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: Mal Credit Intelligence 60-Day Model Workbench API with CFA L2 CVA and PD
+  description: Mal Credit Intelligence 60-Day Model Workbench API with hazard-rate CVA and PD
 servers:
   - url: /api
     description: Base API path
@@ -11,7 +11,7 @@ tags:
   - name: health
     description: Health operations
   - name: credit
-    description: Credit intelligence, model evaluation, and CFA L2 CVA/PD operations
+    description: Credit intelligence, model evaluation, and hazard-rate CVA/PD operations
 paths:
   /healthz:
     get:
@@ -59,7 +59,7 @@ paths:
     get:
       operationId: getProductEvaluation
       tags: [credit]
-      summary: Get detailed statistical model evaluation and CFA L2 CVA/PD term structure for a product line
+      summary: Get detailed statistical model evaluation and hazard-rate CVA/PD term structure for a product line
       parameters:
         - name: productId
           in: path
@@ -68,7 +68,7 @@ paths:
             type: string
       responses:
         "200":
-          description: Detailed model evaluation including ROC curves, decile lift, SHAP features, model gaps, and CFA L2 CVA table
+          description: Detailed model evaluation including ROC curves, decile lift, SHAP features, model gaps, and hazard-rate CVA table
           content:
             application/json:
               schema:
@@ -84,7 +84,7 @@ paths:
     post:
       operationId: calculateCva
       tags: [credit]
-      summary: Run an interactive CFA Level II CVA and PD term-structure valuation
+      summary: Run an interactive Hazard-rate CVA and PD term-structure valuation
       parameters:
         - name: productId
           in: path
@@ -99,7 +99,7 @@ paths:
               $ref: "#/components/schemas/CvaCalculationInput"
       responses:
         "200":
-          description: Period-by-period CFA L2 CVA valuation breakdown
+          description: Period-by-period hazard-rate CVA valuation breakdown
           content:
             application/json:
               schema:
@@ -307,7 +307,7 @@ paths:
               $ref: "#/components/schemas/ApplicantProfileInput"
       responses:
         "200":
-          description: Live applicant score, Sharia rule checks, top-3 SHAP explanations, and CFA L2 CVA estimate
+          description: Live applicant score, Sharia rule checks, top-3 SHAP explanations, and hazard-rate CVA estimate
           content:
             application/json:
               schema:
@@ -1235,6 +1235,18 @@ components:
           maximum: 500000
         merchant_halal_verified:
           type: boolean
+        existing_monthly_repayments_aed:
+          type: number
+          minimum: 0
+          maximum: 200000
+        tenor_months:
+          type: integer
+          minimum: 3
+          maximum: 48
+        profit_rate_percent:
+          type: number
+          minimum: 0
+          maximum: 20
 
     ShariaRuleCheck:
       type: object
@@ -1282,7 +1294,8 @@ components:
         - allFactors
         - recoveryRatePercent
         - lgdPercent
-        - estimatedTwoYearCvaAed
+        - estimatedLifetimeCvaAed
+        - debtBurdenRatioPercent
         - fairValueAed
       properties:
         decision:
@@ -1316,7 +1329,9 @@ components:
           type: number
         lgdPercent:
           type: number
-        estimatedTwoYearCvaAed:
+        estimatedLifetimeCvaAed:
+          type: number
+        debtBurdenRatioPercent:
           type: number
         fairValueAed:
           type: number
